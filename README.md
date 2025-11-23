@@ -16,9 +16,7 @@ A comprehensive implementation of **9 state-of-the-art Retrieval-Augmented Gener
 * [Strategies](#strategies)
 * [Project Structure](#project-structure)
 * [Config & Environment](#config--environment)
-* [Troubleshooting](#troubleshooting)
-* [Contributing](#contributing)
-* [License](#license)
+
 
 ---
 
@@ -111,90 +109,13 @@ python src/data_processor.py
 
 ---
 
-## 🔄 Switching Embedding Models & Vector Databases
+## 🔄 Embedding Model & Vector Database
 
-The project is designed to be **modular** - you can easily switch between different embedding models and vector databases:
+**Current Setup:**
+- **Embeddings:** OpenAI `text-embedding-3-small` (1536-dim)
+- **Vector DB:** ChromaDB (local, embedded, HNSW indexing)
 
-### Embedding Models
-
-**Current:** OpenAI `text-embedding-3-small` (1536-dim, $0.02/1M tokens)
-
-**Easy Alternatives:**
-
-#### BGE Models (Open-source, High Quality)
-```python
-# src/pdf_processor.py or src/rag_techniques/*.py
-from langchain_community.embeddings import HuggingFaceBgeEmbeddings
-
-embeddings = HuggingFaceBgeEmbeddings(
-    model_name="BAAI/bge-large-en-v1.5",  # 1024-dim, excellent quality
-    model_kwargs={'device': 'cpu'},
-    encode_kwargs={'normalize_embeddings': True}
-)
-```
-
-**Other Options:**
-- `BAAI/bge-small-en-v1.5` - 384-dim, faster
-- `BAAI/bge-base-en-v1.5` - 768-dim, balanced
-- `sentence-transformers/all-mpnet-base-v2` - 768-dim, popular
-- `text-embedding-3-large` - 3072-dim, highest quality (OpenAI)
-
-**Update in:** `requirements.txt` add `sentence-transformers` for local models
-
-### Vector Databases
-
-**Current:** ChromaDB (local, embedded, HNSW indexing)
-
-**Switching to Pinecone (Cloud, Scalable):**
-
-```python
-# 1. Install
-pip install pinecone-client langchain-pinecone
-
-# 2. Update code (src/rag_techniques/*.py)
-from pinecone import Pinecone
-from langchain_pinecone import PineconeVectorStore
-
-pc = Pinecone(api_key="YOUR_KEY")
-index = pc.Index("rag-index")
-
-vectorstore = PineconeVectorStore(
-    index=index,
-    embedding=embeddings,
-    text_key="text"
-)
-```
-
-**Switching to Qdrant (Self-hosted/Cloud):**
-
-```python
-# 1. Install
-pip install qdrant-client langchain-qdrant
-
-# 2. Update code
-from langchain_qdrant import Qdrant
-import qdrant_client
-
-client = qdrant_client.QdrantClient(url="http://localhost:6333")
-
-vectorstore = Qdrant(
-    client=client,
-    collection_name="documents",
-    embeddings=embeddings
-)
-```
-
-### Trade-offs
-
-| Component | Current | Alternative | Why Switch? |
-|-----------|---------|-------------|-------------|
-| **Embeddings** | OpenAI text-embedding-3-small | BGE-large-en-v1.5 | Free, local, no API calls, comparable quality |
-| **Vector DB** | ChromaDB | Pinecone | Scale to millions of vectors, managed service |
-| **Vector DB** | ChromaDB | Qdrant | Better performance, advanced filtering, self-hosted |
-
-**Note:** Switching requires updating all files in `src/rag_techniques/` that initialize embeddings/vectorstore.
-
-📖 **See EMBEDDING_COMPARISON.md for detailed comparison and interview talking points.**
+**Note:** The code is modular and can be extended to support other embedding models or vector databases if needed.
 
 ---
 
@@ -264,8 +185,6 @@ streamlit run src/app.py
 **LLM:** OpenAI GPT-4o-mini  
 **Framework:** LangChain + Streamlit  
 
-💡 **All components are modular** - switch embedding models (BGE, Cohere) or vector databases (Pinecone, Qdrant) easily. See section above.
-
 ---
 
 ## 📁 Project Structure
@@ -316,25 +235,3 @@ You can also place them in a local `.env` and load via your preferred method.
 
 ---
 
-## 🛠️ Troubleshooting
-
-* **Module not found / imports:** Ensure you’re running from project root and the venv is active.
-* **No results from retriever:** Build the vector DB first (`python src/data_processor.py`) or ingest your docs.
-* **API errors:** Verify your API key is exported and your account has access to the selected model.
-
----
-
-## 🤝 Contributing
-
-PRs welcome! Ideas that help:
-
-* Add a new strategy or a variant/ablation.
-* Plug in evaluation (latency, accuracy, token cost).
-* Add ingestion pipelines for new formats (PDF, HTML, Slack, Jira, etc.).
-
-Open an issue to discuss major changes before submitting a PR.
-
----
-
-**Have fun experimenting!**
-Pick a strategy, ask a question, and see how retrieval choices shape answers.
