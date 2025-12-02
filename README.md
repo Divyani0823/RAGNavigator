@@ -65,7 +65,7 @@ Answer (+ optional citations/notes)
 ```bash
 # Clone
 git clone <your-repository-url>
-cd MultiRAG-Explorer
+
 
 # Create new environment with Python 3.11
 python3.11 -m venv venv
